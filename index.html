@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Bíblico — Livro de Ester</title>
+  <style>
+    :root {
+      --primary: #5b1b47;
+      --primary-dark: #3f1031;
+      --primary-light: #f6ebf2;
+      --gold: #c99738;
+      --gold-light: #fdf7eb;
+      --gold-border: #e6c989;
+      --bg: #faf6f2;
+      --surface: #ffffff;
+      --text: #2a1d26;
+      --text-muted: #6c5a66;
+      --border: #e6dce2;
+      --success: #1b7a46;
+      --success-bg: #eaf8f0;
+      --danger: #b82937;
+      --danger-bg: #fdecee;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(63, 16, 49, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, #faf6f2 0%, #f3e8ef 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 24px 24px 20px;
+      box-shadow: var(--shadow);
+      border-bottom: 4px solid var(--gold);
+      margin-bottom: 20px;
+    }
+
+    .badge-royal {
+      display: inline-block;
+      background: rgba(201, 151, 56, 0.22);
+      border: 1px solid rgba(230, 201, 137, 0.5);
+      color: #f9e3b4;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .app-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .app-header p {
+      color: #ebd8e4;
+      font-size: 0.95rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #271803;
+      border-color: var(--gold);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    /* Progress & Score bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .score-pill {
+      background: var(--gold-light);
+      color: #7c5812;
+      border: 1px solid var(--gold-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #ede4ea;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .q-type-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .options-list.vf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #104e2c;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7d1923;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f2eaef;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .option-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .option-btn.correct .option-badge {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.wrong .option-badge {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Explanation */
+    .explanation-box {
+      margin-top: 18px;
+      padding: 15px 16px;
+      border-radius: 12px;
+      border-left: 4px solid var(--gold);
+      background: var(--gold-light);
+      font-size: 0.94rem;
+      color: #3d2c10;
+      display: none;
+    }
+
+    .explanation-box.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* Buttons */
+    .actions-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #271803;
+    }
+
+    .btn-gold:hover {
+      background: #b8872c;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border: 1.5px solid #f1c4c8;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-bg);
+    }
+
+    /* Result Screen */
+    .result-box {
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .result-circle {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      border: 4px solid var(--gold);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      box-shadow: 0 8px 20px rgba(91, 27, 71, 0.2);
+    }
+
+    .result-circle strong {
+      font-size: 1.85rem;
+      line-height: 1.1;
+    }
+
+    .result-circle span {
+      font-size: 0.8rem;
+      color: #f9e3b4;
+    }
+
+    .result-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .result-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .review-list {
+      text-align: left;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fcfafb;
+      font-size: 0.9rem;
+    }
+
+    .review-item.ok {
+      border-left: 4px solid var(--success);
+    }
+
+    .review-item.no {
+      border-left: 4px solid var(--danger);
+    }
+
+    /* Editor */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus, .textarea-ctrl:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .editor-q-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fdfbfc;
+    }
+
+    .editor-q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .editor-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .editor-opt-row input[type="checkbox"],
+    .editor-opt-row input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #271803;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .options-list.vf-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-header h1 {
+        font-size: 1.38rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <span class="badge-royal">Estudo &amp; Desafio Bíblico</span>
+      <h1 id="headerTitle">Quiz bíblico — Livro de Ester</h1>
+      <p id="headerDesc">Teste seus conhecimentos sobre a coragem de Ester, a fé de Mardoqueu e o livramento do povo judeu.</p>
+      <div class="nav-tabs">
+        <button class="tab-btn active" id="tabPlay" onclick="switchView('play')">Jogar Quiz</button>
+        <button class="tab-btn" id="tabEdit" onclick="switchView('edit')">Editar Perguntas</button>
+        <button class="tab-btn" onclick="copyShareUrl()">Compartilhar Link</button>
+      </div>
+    </header>
+
+    <!-- PLAY VIEW -->
+    <main id="playView">
+      <div class="card" id="quizCard">
+        <div class="status-bar">
+          <span id="questionCounter">Pergunta 1 de 10</span>
+          <span class="score-pill" id="scorePill">Acertos: 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <span class="q-type-tag" id="questionTypeTag">Múltipla Escolha</span>
+        <h2 class="question-text" id="questionText"></h2>
+
+        <div class="options-list" id="optionsContainer"></div>
+
+        <div class="explanation-box" id="explanationBox">
+          <span class="explanation-title" id="explanationTitle"></span>
+          <span id="explanationText"></span>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn btn-gold hidden" id="confirmMultiBtn" onclick="submitMultiAnswer()">Confirmar Resposta</button>
+          <button class="btn btn-primary hidden" id="nextBtn" onclick="nextQuestion()">Próxima Pergunta →</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="resultCard">
+        <div class="result-box">
+          <div class="result-circle">
+            <strong id="finalScoreText">0/10</strong>
+            <span id="finalPercentText">0%</span>
+          </div>
+          <h2 class="result-title" id="resultHeadline">Parabéns!</h2>
+          <p class="result-subtitle" id="resultMessage"></p>
+
+          <div class="result-actions">
+            <button class="btn btn-gold" onclick="copyResultText()">Copiar Resultado p/ WhatsApp</button>
+            <button class="btn btn-primary" onclick="restartQuiz()">Jogar Novamente</button>
+          </div>
+
+          <div class="review-list" id="reviewList"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- EDIT VIEW -->
+    <section id="editView" class="hidden">
+      <div class="card">
+        <h2 style="margin-bottom: 14px; font-size: 1.2rem;">Personalizar Quiz</h2>
+        <div class="field-group">
+          <label for="editQuizTitle">Título do Quiz</label>
+          <input type="text" id="editQuizTitle" class="input-ctrl" />
+        </div>
+        <div class="field-group">
+          <label for="editQuizDesc">Descrição</label>
+          <input type="text" id="editQuizDesc" class="input-ctrl" />
+        </div>
+      </div>
+
+      <div id="editorQuestionsList"></div>
+
+      <div class="actions-row" style="justify-content: space-between;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline" onclick="addNewQuestion()">+ Nova Pergunta</button>
+          <button class="btn btn-outline" onclick="resetDefaultQuiz()">Restaurar Quiz de Ester</button>
+        </div>
+        <button class="btn btn-primary" onclick="saveEditorChanges()">Salvar e Jogar</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_QUIZ = {
+      title: "Quiz bíblico — Livro de Ester",
+      description: "Teste seus conhecimentos sobre a coragem de Ester, a fé de Mardoqueu e o livramento do povo judeu.",
+      questions: [
+        {
+          type: "single",
+          question: "Qual era o nome do rei que governava o Império Persa na história de Ester?",
+          options: ["Ciro", "Dario", "Nabucodonosor", "Assuero"],
+          correct: [3],
+          explanation: "O rei Assuero (também identificado historicamente como Xerxes I) reinava desde a Índia até a Etiópia, sobre 127 províncias (Ester 1:1)."
+        },
+        {
+          type: "single",
+          question: "Qual era o nome da rainha que perdeu sua posição antes de Ester?",
+          options: ["Vasti", "Hadassa", "Zeres", "Miriã"],
+          correct: [0],
+          explanation: "A rainha Vasti recusou-se a comparecer diante do rei Assuero durante o banquete e foi deposta de sua posição real (Ester 1:12-19)."
+        },
+        {
+          type: "single",
+          question: "Qual era o nome hebraico de Ester?",
+          options: ["Abigail", "Rute", "Hadassa", "Débora"],
+          correct: [2],
+          explanation: "Ester chamava-se Hadassa, nome hebraico que significa 'murta', antes de receber o nome persa Ester (Ester 2:7)."
+        },
+        {
+          type: "single",
+          question: "Quem era o primo de Ester que a criou como filha?",
+          options: ["Bigtã", "Hamã", "Mardoqueu", "Memucã"],
+          correct: [2],
+          explanation: "Mardoqueu (Mordecai) criou Hadassa como sua própria filha após a morte de seu pai e de sua mãe (Ester 2:7)."
+        },
+        {
+          type: "single",
+          question: "Quem planejou destruir todos os judeus do Império Persa?",
+          options: ["Assuero", "Hamã", "Mardoqueu", "Memucã"],
+          correct: [1],
+          explanation: "Hamã, filho de Hamedata, irou-se porque Mardoqueu não se curvava diante dele e tramou destruir todos os judeus do reino (Ester 3:5-6)."
+        },
+        {
+          type: "boolean",
+          question: "Ester entrou na presença do rei sem ser chamada, colocando sua própria vida em risco.",
+          options: ["Verdadeiro", "Falso"],
+          correct: [0],
+          explanation: "Verdadeiro. Pela lei persa, qualquer pessoa que entrasse no pátio interior sem ser chamada pelo rei estava sujeita à pena de morte, a menos que o rei estendesse o cetro de ouro (Ester 4:11; 5:1-2)."
+        },
+        {
+          type: "multiple",
+          question: "Quais foram as orientações de Ester antes de ela se apresentar ao rei? Selecione todas as corretas.",
+          options: [
+            "Pedir que Mardoqueu reunisse os judeus de Susã",
+            "Pedir que os judeus jejuassem por três dias",
+            "Pedir que todos fossem imediatamente para Jerusalém",
+            "Jejuar também com suas servas"
+          ],
+          correct: [0, 1, 3],
+          explanation: "Ester pediu a Mardoqueu que reunisse todos os judeus em Susã para jejuarem por ela durante três dias e três noites, afirmando que ela e suas servas também jejuariam (Ester 4:16)."
+        },
+        {
+          type: "boolean",
+          question: "O rei Assuero conseguiu dormir tranquilamente na noite em que pediu que lessem o livro das crônicas do reino.",
+          options: ["Verdadeiro", "Falso"],
+          correct: [1],
+          explanation: "Falso. Naquela noite o rei perdeu o sono e, justamente por não conseguir dormir, mandou trazer o livro das crônicas, descobrindo que Mardoqueu ainda não havia sido recompensado por salvar sua vida (Ester 6:1-3)."
+        },
+        {
+          type: "single",
+          question: "O que aconteceu com Hamã no final da história?",
+          options: [
+            "Foi preso pelo rei",
+            "Foi enforcado na própria forca que preparou para Mardoqueu",
+            "Foi enviado para outro reino",
+            "Foi colocado como governador"
+          ],
+          correct: [1],
+          explanation: "O rei ordenou que Hamã fosse enforcado na mesma forca de cinquenta côvados que ele havia preparado para Mardoqueu (Ester 7:9-10)."
+        },
+        {
+          type: "single",
+          question: "Qual festa foi instituída pelos judeus para celebrar o livramento do povo?",
+          options: ["Pentecostes", "Páscoa", "Purim", "Festa dos Tabernáculos"],
+          correct: [2],
+          explanation: "Os dias de alegria e livramento passaram a ser celebrados anualmente como a Festa de Purim, nome derivado de 'Pur' (sorte lançada por Hamã) (Ester 9:26-28)."
+        }
+      ]
+    };
+
+    let quizData = loadQuizFromHash() || JSON.parse(JSON.stringify(DEFAULT_QUIZ));
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let selectedMulti = new Set();
+    let userHistory = [];
+
+    function encodeData(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function decodeData(str) {
+      const bin = atob(str);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    }
+
+    function loadQuizFromHash() {
+      try {
+        if (window.location.hash.startsWith("#q=")) {
+          const encoded = window.location.hash.slice(3);
+          const parsed = decodeData(encoded);
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("Hash inválido, carregando quiz padrão.");
+      }
+      return null;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function switchView(view) {
+      const playView = document.getElementById("playView");
+      const editView = document.getElementById("editView");
+      const tabPlay = document.getElementById("tabPlay");
+      const tabEdit = document.getElementById("tabEdit");
+
+      if (view === "play") {
+        playView.classList.remove("hidden");
+        editView.classList.add("hidden");
+        tabPlay.classList.add("active");
+        tabEdit.classList.remove("active");
+      } else {
+        playView.classList.add("hidden");
+        editView.classList.remove("hidden");
+        tabPlay.classList.remove("active");
+        tabEdit.classList.add("active");
+        renderEditor();
+      }
+    }
+
+    function updateHeader() {
+      document.getElementById("headerTitle").textContent = quizData.title;
+      document.getElementById("headerDesc").textContent = quizData.description || "";
+      document.title = quizData.title;
+    }
+
+    function renderQuestion() {
+      const total = quizData.questions.length;
+      const q = quizData.questions[currentIndex];
+      answered = false;
+      selectedMulti.clear();
+
+      document.getElementById("quizCard").classList.remove("hidden");
+      document.getElementById("resultCard").classList.add("hidden");
+
+      document.getElementById("questionCounter").textContent = `Pergunta ${currentIndex + 1} de ${total}`;
+      document.getElementById("scorePill").textContent = `Acertos: ${score}`;
+      document.getElementById("progressFill").style.width = `${(currentIndex / total) * 100}%`;
+
+      const typeMap = {
+        single: "Múltipla Escolha",
+        boolean: "Verdadeiro ou Falso",
+        multiple: "Múltipla Seleção (marque todas as corretas)"
+      };
+      document.getElementById("questionTypeTag").textContent = typeMap[q.type] || "Pergunta";
+      document.getElementById("questionText").textContent = `${currentIndex + 1}. ${q.question}`;
+
+      const expBox = document.getElementById("explanationBox");
+      expBox.classList.remove("show");
+
+      const confirmBtn = document.getElementById("confirmMultiBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = currentIndex === total - 1 ? "Ver Resultado Final →" : "Próxima Pergunta →";
+
+      if (q.type === "multiple") {
+        confirmBtn.classList.remove("hidden");
+        confirmBtn.disabled = true;
+      } else {
+        confirmBtn.classList.add("hidden");
+      }
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+      container.className = q.type === "boolean" ? "options-list vf-grid" : "options-list";
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.dataset.index = idx;
+
+        const badge = document.createElement("span");
+        badge.className = "option-badge";
+        badge.textContent = q.type === "boolean" ? (idx === 0 ? "V" : "F") : (letters[idx] || idx + 1);
+
+        const label = document.createElement("span");
+        label.textContent = optText;
+
+        btn.appendChild(badge);
+        btn.appendChild(label);
+
+        btn.onclick = () => handleOptionClick(idx, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function handleOptionClick(idx, btn) {
+      if (answered) return;
+      const q = quizData.questions[currentIndex];
+
+      if (q.type === "multiple") {
+        if (selectedMulti.has(idx)) {
+          selectedMulti.delete(idx);
+          btn.classList.remove("selected");
+        } else {
+          selectedMulti.add(idx);
+          btn.classList.add("selected");
+        }
+        document.getElementById("confirmMultiBtn").disabled = selectedMulti.size === 0;
+      } else {
+        evaluateAnswer([idx]);
+      }
+    }
+
+    function submitMultiAnswer() {
+      if (answered || selectedMulti.size === 0) return;
+      evaluateAnswer(Array.from(selectedMulti).sort((a, b) => a - b));
+    }
+
+    function evaluateAnswer(chosenIndices) {
+      answered = true;
+      const q = quizData.questions[currentIndex];
+      const correctSorted = [...q.correct].sort((a, b) => a - b);
+      const isCorrect =
+        chosenIndices.length === correctSorted.length &&
+        chosenIndices.every((val, i) => val === correctSorted[i]);
+
+      if (isCorrect) score++;
+      document.getElementById("scorePill").textContent = `Acertos: ${score}`;
+
+      userHistory.push({
+        question: q.question,
+        isCorrect,
+        chosenText: chosenIndices.map(i => q.options[i]).join(", "),
+        correctText: correctSorted.map(i => q.options[i]).join(", ")
+      });
+
+      const buttons = document.querySelectorAll("#optionsContainer .option-btn");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("selected");
+        if (correctSorted.includes(idx)) {
+          btn.classList.add("correct");
+        } else if (chosenIndices.includes(idx)) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      document.getElementById("confirmMultiBtn").classList.add("hidden");
+
+      const expBox = document.getElementById("explanationBox");
+      const expTitle = document.getElementById("explanationTitle");
+      const expText = document.getElementById("explanationText");
+
+      expTitle.textContent = isCorrect ? "✓ Resposta correta!" : "✕ Resposta incorreta";
+      expTitle.style.color = isCorrect ? "var(--success)" : "var(--danger)";
+      expText.textContent = q.explanation || `Resposta correta: ${correctSorted.map(i => q.options[i]).join(", ")}`;
+      expBox.classList.add("show");
+
+      document.getElementById("nextBtn").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      if (currentIndex < quizData.questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      const total = quizData.questions.length;
+      const percent = Math.round((score / total) * 100);
+
+      document.getElementById("progressFill").style.width = "100%";
+      document.getElementById("quizCard").classList.add("hidden");
+      document.getElementById("resultCard").classList.remove("hidden");
+
+      document.getElementById("finalScoreText").textContent = `${score}/${total}`;
+      document.getElementById("finalPercentText").textContent = `${percent}%`;
+
+      let headline = "Continue estudando a Palavra!";
+      let msg = "Cada leitura traz novas descobertas sobre a fidelidade de Deus.";
+      if (percent === 100) {
+        headline = "Pontuação perfeita! Digno da coroa real!";
+        msg = "Você domina todos os detalhes da história de Ester e Mardoqueu!";
+      } else if (percent >= 70) {
+        headline = "Excelente desempenho!";
+        msg = "Você conhece muito bem o Livro de Ester!";
+      } else if (percent >= 50) {
+        headline = "Bom trabalho!";
+        msg = "Você acertou metade ou mais das questões. Que tal tentar gabaritar?";
+      }
+
+      document.getElementById("resultHeadline").textContent = headline;
+      document.getElementById("resultMessage").textContent = msg;
+
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = "<h3 style='font-size:1rem; margin-bottom:4px;'>Resumo das respostas</h3>";
+      userHistory.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = `review-item ${item.isCorrect ? "ok" : "no"}`;
+        div.innerHTML = `
+          <strong>${idx + 1}. ${item.question}</strong><br/>
+          <span style="color:${item.isCorrect ? "var(--success)" : "var(--danger)"}; font-weight:600;">
+            ${item.isCorrect ? "✓ Acertou:" : "✕ Sua resposta:"} ${item.chosenText}
+          </span>
+          ${!item.isCorrect ? `<br/><span style="color:var(--success); font-weight:600;">✓ Correta: ${item.correctText}</span>` : ""}
+        `;
+        reviewList.appendChild(div);
+      });
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      userHistory = [];
+      renderQuestion();
+    }
+
+    function copyResultText() {
+      const total = quizData.questions.length;
+      const percent = Math.round((score / total) * 100);
+      const url = window.location.href;
+      const text = `👑 *${quizData.title}*
+Acertei *${score} de ${total}* (${percent}%)!
+
+Faça você também:
+${url}`;
+      copyToClipboard(text, "Resultado copiado para colar no WhatsApp!");
+    }
+
+    function copyShareUrl() {
+      const isDefault = JSON.stringify(quizData) === JSON.stringify(DEFAULT_QUIZ);
+      const baseUrl = window.location.href.split("#")[0];
+      const shareUrl = isDefault ? baseUrl : `${baseUrl}#q=${encodeData(quizData)}`;
+      copyToClipboard(shareUrl, "Link do quiz copiado!");
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    /* EDITOR LOGIC */
+    function renderEditor() {
+      document.getElementById("editQuizTitle").value = quizData.title;
+      document.getElementById("editQuizDesc").value = quizData.description || "";
+
+      const list = document.getElementById("editorQuestionsList");
+      list.innerHTML = "";
+
+      quizData.questions.forEach((q, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "editor-q-card";
+
+        card.innerHTML = `
+          <div class="editor-q-header">
+            <strong>Pergunta ${qIdx + 1}</strong>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select class="select-ctrl" style="padding:5px 8px; font-size:0.85rem;" onchange="changeQuestionType(${qIdx}, this.value)">
+                <option value="single" ${q.type === "single" ? "selected" : ""}>Múltipla Escolha</option>
+                <option value="boolean" ${q.type === "boolean" ? "selected" : ""}>Verdadeiro / Falso</option>
+                <option value="multiple" ${q.type === "multiple" ? "selected" : ""}>Múltipla Seleção</option>
+              </select>
+              ${quizData.questions.length > 1 ? `<button class="btn btn-danger-outline" onclick="removeQuestion(${qIdx})">Remover</button>` : ""}
+            </div>
+          </div>
+          <div class="field-group">
+            <input type="text" class="input-ctrl" placeholder="Enunciado da pergunta" value="${escapeHtml(q.question)}" oninput="quizData.questions[${qIdx}].question = this.value" />
+          </div>
+          <div id="edOpts_${qIdx}"></div>
+          <div class="field-group" style="margin-top:10px; margin-bottom:0;">
+            <label>Explicação / Referência bíblica (opcional)</label>
+            <input type="text" class="input-ctrl" placeholder="Ex: Ester 2:7" value="${escapeHtml(q.explanation || "")}" oninput="quizData.questions[${qIdx}].explanation = this.value" />
+          </div>
+        `;
+
+        list.appendChild(card);
+        renderEditorOptions(qIdx);
+      });
+    }
+
+    function renderEditorOptions(qIdx) {
+      const q = quizData.questions[qIdx];
+      const container = document.getElementById(`edOpts_${qIdx}`);
+      container.innerHTML = `<label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:6px;">Alternativas (marque a correta):</label>`;
+
+      q.options.forEach((opt, oIdx) => {
+        const row = document.createElement("div");
+        row.className = "editor-opt-row";
+        const inputType = q.type === "multiple" ? "checkbox" : "radio";
+        const checked = q.correct.includes(oIdx) ? "checked" : "";
+        const readonly = q.type === "boolean" ? "readonly" : "";
+
+        row.innerHTML = `
+          <input type="${inputType}" name="correct_${qIdx}" ${checked} onchange="toggleCorrectOption(${qIdx}, ${oIdx}, this.checked)" />
+          <input type="text" class="input-ctrl" value="${escapeHtml(opt)}" ${readonly} oninput="quizData.questions[${qIdx}].options[${oIdx}] = this.value" />
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function changeQuestionType(qIdx, newType) {
+      const q = quizData.questions[qIdx];
+      q.type = newType;
+      if (newType === "boolean") {
+        q.options = ["Verdadeiro", "Falso"];
+        q.correct = [0];
+      } else if (q.options.length < 4) {
+        q.options = ["Opção A", "Opção B", "Opção C", "Opção D"];
+        q.correct = [0];
+      } else if (newType === "single" && q.correct.length > 1) {
+        q.correct = [q.correct[0]];
+      }
+      renderEditorOptions(qIdx);
+    }
+
+    function toggleCorrectOption(qIdx, oIdx, isChecked) {
+      const q = quizData.questions[qIdx];
+      if (q.type === "multiple") {
+        if (isChecked && !q.correct.includes(oIdx)) q.correct.push(oIdx);
+        if (!isChecked && q.correct.length > 1) q.correct = q.correct.filter(i => i !== oIdx);
+        renderEditorOptions(qIdx);
+      } else {
+        q.correct = [oIdx];
+      }
+    }
+
+    function addNewQuestion() {
+      quizData.questions.push({
+        type: "single",
+        question: "Nova pergunta sobre Ester",
+        options: ["Alternativa A", "Alternativa B", "Alternativa C", "Alternativa D"],
+        correct: [0],
+        explanation: ""
+      });
+      renderEditor();
+    }
+
+    function removeQuestion(qIdx) {
+      quizData.questions.splice(qIdx, 1);
+      renderEditor();
+    }
+
+    function resetDefaultQuiz() {
+      quizData = JSON.parse(JSON.stringify(DEFAULT_QUIZ));
+      history.replaceState(null, "", window.location.pathname);
+      renderEditor();
+      showToast("Quiz original de Ester restaurado!");
+    }
+
+    function saveEditorChanges() {
+      quizData.title = document.getElementById("editQuizTitle").value.trim() || "Quiz Bíblico";
+      quizData.description = document.getElementById("editQuizDesc").value.trim();
+      const isDefault = JSON.stringify(quizData) === JSON.stringify(DEFAULT_QUIZ);
+      if (!isDefault) {
+        history.replaceState(null, "", `#q=${encodeData(quizData)}`);
+      }
+      updateHeader();
+      restartQuiz();
+      switchView("play");
+      showToast("Alterações salvas!");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Init
+    updateHeader();
+    renderQuestion();
+  </script>
+</body>
+</html>
